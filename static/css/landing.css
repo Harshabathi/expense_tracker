@@ -1,0 +1,199 @@
+/* ------------------------------------------------------------------ */
+/* Landing page — hero section                                         */
+/* ------------------------------------------------------------------ */
+
+.lp-hero {
+    --lp-green: #3f9a6f;
+    --lp-green-bg: #e6f4ec;
+    --lp-green-border: #bfe2cf;
+
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 5rem 2rem 4rem;
+    text-align: center;
+}
+
+.lp-hero-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Badge */
+.lp-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: var(--lp-green-bg);
+    border: 1px solid var(--lp-green-border);
+    color: #2f6e50;
+    font-size: 0.95rem;
+    font-weight: 500;
+    padding: 0.5rem 1.4rem;
+    border-radius: 999px;
+    margin-bottom: 2.25rem;
+}
+
+.lp-badge-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--lp-green);
+}
+
+/* Headline */
+.lp-title {
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: clamp(2.75rem, 6vw, 4.25rem);
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+    color: var(--ink);
+    margin-bottom: 1.75rem;
+}
+
+.lp-title-accent { color: var(--lp-green); }
+
+/* Subtitle */
+.lp-subtitle {
+    font-size: 1.35rem;
+    line-height: 1.65;
+    color: var(--ink-muted);
+    max-width: 700px;
+    margin-bottom: 2.75rem;
+}
+
+/* Buttons */
+.lp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.25rem;
+    margin-bottom: 4.5rem;
+}
+
+.lp-btn {
+    display: inline-block;
+    background: var(--ink);
+    color: #fff;
+    font-size: 1.2rem;
+    font-weight: 500;
+    padding: 0.95rem 2.5rem;
+    border-radius: 10px;
+    transition: background 0.2s;
+}
+
+.lp-btn:hover { background: var(--ink-soft); }
+
+/* Mock app window */
+.lp-window {
+    background: #f6f5f2;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 1.6rem 1.75rem 1.75rem;
+    text-align: left;
+}
+
+.lp-window-dots {
+    display: flex;
+    gap: 0.6rem;
+    margin-bottom: 1.6rem;
+}
+
+.lp-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+}
+
+.lp-dot-red    { background: #e89a96; }
+.lp-dot-yellow { background: #f2c46e; }
+.lp-dot-green  { background: #a9dcc4; }
+
+.lp-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.1rem;
+    margin-bottom: 1.1rem;
+}
+
+.lp-stat,
+.lp-bars {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.lp-stat {
+    display: flex;
+    flex-direction: column;
+    padding: 1.4rem 1.6rem 1.25rem;
+}
+
+.lp-stat-label {
+    font-size: 1rem;
+    color: var(--ink-faint);
+    margin-bottom: 0.45rem;
+}
+
+.lp-stat-value {
+    font-size: 1.95rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    line-height: 1.2;
+    margin-bottom: 0.45rem;
+}
+
+.lp-stat-note {
+    font-size: 1rem;
+    color: var(--ink-faint);
+}
+
+.lp-note-up   { color: #d0453a; }
+.lp-note-good { color: var(--lp-green); }
+
+/* Category bars */
+.lp-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    padding: 1.4rem 1.6rem;
+}
+
+.lp-bar-row {
+    display: grid;
+    grid-template-columns: 70px 1fr;
+    align-items: center;
+    gap: 1rem;
+}
+
+.lp-bar-label {
+    font-size: 1.1rem;
+    color: var(--ink-soft);
+    text-align: center;
+}
+
+.lp-bar-track {
+    height: 12px;
+    background: #f0eee8;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.lp-bar {
+    height: 100%;
+    border-radius: 999px;
+}
+
+.lp-bar-food   { background: #e8a33f; }
+.lp-bar-travel { background: #4a86d8; }
+.lp-bar-bills  { background: #7d73d3; }
+
+/* Responsive */
+@media (max-width: 720px) {
+    .lp-hero { padding: 3.5rem 1.25rem 3rem; }
+    .lp-subtitle { font-size: 1.1rem; }
+    .lp-btn { font-size: 1rem; padding: 0.85rem 1.75rem; }
+    .lp-stats { grid-template-columns: 1fr; }
+}
