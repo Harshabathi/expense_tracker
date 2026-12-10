@@ -19,6 +19,22 @@
     --border: #e4e1da;
     --border-soft: #eeebe4;
 
+    /* Expense categories: text/bar color and badge background */
+    --cat-food: #8a5a12;
+    --cat-food-bg: var(--accent-2-light);
+    --cat-transport: #2c5282;
+    --cat-transport-bg: #e8eef7;
+    --cat-bills: #54478c;
+    --cat-bills-bg: #eeebf7;
+    --cat-health: var(--accent);
+    --cat-health-bg: var(--accent-light);
+    --cat-entertainment: #7a3f6c;
+    --cat-entertainment-bg: #f5eaf2;
+    --cat-shopping: #9b3a22;
+    --cat-shopping-bg: #fbece6;
+    --cat-other: #55524b;
+    --cat-other-bg: var(--paper-warm);
+
     --font-display: 'DM Serif Display', Georgia, serif;
     --font-body: 'DM Sans', system-ui, sans-serif;
 
@@ -124,6 +140,14 @@ a { color: inherit; text-decoration: none; }
     text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--ink);
+}
+
+.nav-links a.nav-user { color: var(--ink); }
+
+.nav-links a.nav-user:hover,
+.nav-links a.nav-user:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }
 
 .nav-signout {
@@ -640,6 +664,6 @@ a { color: inherit; text-decoration: none; }
 }
 
 @media (max-width: 600px) {
-    .nav-links a:not(.nav-cta):not(.nav-signout) { display: none; }
+    .nav-links a:not(.nav-cta):not(.nav-signout):not(.nav-user) { display: none; }
     .hero { padding: 3rem 1rem 2rem; }
 }
