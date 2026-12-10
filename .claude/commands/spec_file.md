@@ -18,6 +18,8 @@ DO NOT CONTINUE until the working directory is clean.
 ## Step 2 — Parse the arguments
 From $ARGUMENTS extract:
 
+
+
 1. `step_number` — zero-padded to 2 digits: 2 → 02, 11 → 11
 
 2. `feature_title` — human readable title in Title Case
