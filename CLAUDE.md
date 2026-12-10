@@ -7,23 +7,6 @@ Spendly is a lightweight personal expense tracker built with Flask and SQLite.
 ---
 
 ## Architecture
-```
-spendly/
-├── app.py              # All routes — single file, no blueprints
-├── database/
-│   └── db.py           # SQLite helpers: get_db(), init_db(), seed_db()
-├── templates/
-│   ├── base.html       # Shared layout — all templates must extend this
-│   └── *.html          # One template per page
-├── static/
-│   ├── css/
-│   │   ├── style.css       # Global styles
-│   │   └── landing.css     # Landing-page-only styles
-│   └── js/
-│       └── main.js         # Vanilla JS only
-└── requirements.txt
-```
-
 **Where things belong:**
 - New routes → `app.py` only, no blueprints
 - DB logic → `database/db.py` only, never inline in routes
@@ -63,43 +46,7 @@ spendly/
 
 ---
 
-## Commands
-```bash
-# Setup
-python -m venv venv
-source venv/bin/activate          # Windows: venv\Scripts\activate
-pip install -r requirements.txt
-
-# Run dev server (port 5001)
-python app.py
-
-# Run all tests
-pytest
-
-# Run a specific test file
-pytest tests/test_foo.py
-
-# Run a specific test by name
-pytest -k "test_name"
-
-# Run tests with output visible
-pytest -s
-```
-
----
-
-## Implemented vs stub routes
-
-| Route | Status |
-|---|---|
-| `GET /` | Implemented — renders `landing.html` |
-| `GET /register` | Implemented — renders `register.html` |
-| `GET /login` | Implemented — renders `login.html` |
-| `GET /logout` | Stub — Step 3 |
-| `GET /profile` | Stub — Step 4 |
-| `GET /expenses/add` | Stub — Step 7 |
-| `GET /expenses/<id>/edit` | Stub — Step 8 |
-| `GET /expenses/<id>/delete` | Stub — Step 9 |
+## Stub routes
 
 **Do not implement a stub route unless the active task explicitly targets that step.**
 
@@ -112,6 +59,5 @@ pytest -s
 - **Never put DB logic in route functions** — it belongs in `database/db.py`
 - **Never install new packages** mid-feature without flagging it — keep `requirements.txt` in sync
 - **Never use JS frameworks** — the frontend is intentionally vanilla
-- **`database/db.py` is currently empty** — do not assume helpers exist until the step that implements them
 - **FK enforcement is manual** — SQLite foreign keys are off by default; `get_db()` must run `PRAGMA foreign_keys = ON` on every connection
 - The app runs on **port 5001**, not the Flask default 5000 — don't change this
