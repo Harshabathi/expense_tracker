@@ -1,0 +1,269 @@
+/* ------------------------------------------------------------------ */
+/* Category colors: one class drives both the badge and the bar        */
+/* ------------------------------------------------------------------ */
+
+.profile-cat--food          { --cat-color: var(--cat-food);          --cat-bg: var(--cat-food-bg); }
+.profile-cat--transport     { --cat-color: var(--cat-transport);     --cat-bg: var(--cat-transport-bg); }
+.profile-cat--bills         { --cat-color: var(--cat-bills);         --cat-bg: var(--cat-bills-bg); }
+.profile-cat--health        { --cat-color: var(--cat-health);        --cat-bg: var(--cat-health-bg); }
+.profile-cat--entertainment { --cat-color: var(--cat-entertainment); --cat-bg: var(--cat-entertainment-bg); }
+.profile-cat--shopping      { --cat-color: var(--cat-shopping);      --cat-bg: var(--cat-shopping-bg); }
+.profile-cat--other         { --cat-color: var(--cat-other);         --cat-bg: var(--cat-other-bg); }
+
+/* ------------------------------------------------------------------ */
+/* Layout                                                              */
+/* ------------------------------------------------------------------ */
+
+.profile-page {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 3rem 2rem 4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.profile-card {
+    background: var(--paper-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* User card                                                           */
+/* ------------------------------------------------------------------ */
+
+.profile-user {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.profile-avatar {
+    flex-shrink: 0;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent-light);
+    color: var(--accent);
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+}
+
+.profile-identity {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.profile-name {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 400;
+    line-height: 1.2;
+}
+
+.profile-email,
+.profile-since {
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+}
+
+/* ------------------------------------------------------------------ */
+/* Summary stats                                                       */
+/* ------------------------------------------------------------------ */
+
+.profile-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.profile-stat-label {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.profile-stat-value {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------------ */
+/* Transactions and breakdown                                          */
+/* ------------------------------------------------------------------ */
+
+.profile-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.profile-section-title {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 400;
+    margin-bottom: 1rem;
+}
+
+.profile-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.profile-table th,
+.profile-table td {
+    padding: 0.75rem 0.5rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border-soft);
+}
+
+.profile-table th {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.profile-table tbody tr:last-child td { border-bottom: 0; }
+
+.profile-date {
+    white-space: nowrap;
+    color: var(--ink-muted);
+}
+
+.profile-desc { overflow-wrap: anywhere; }
+
+.profile-table .profile-amount {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.profile-badge {
+    display: inline-block;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    background: var(--cat-bg, var(--paper-warm));
+    color: var(--cat-color, var(--ink-soft));
+}
+
+.profile-cat-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.profile-cat-head {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
+    margin-bottom: 0.35rem;
+    font-size: 0.85rem;
+}
+
+.profile-cat-name {
+    font-weight: 500;
+    color: var(--ink-soft);
+}
+
+.profile-cat-total {
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Bar width comes from the value attribute, so no inline styles.
+   Vendor rules stay separate: one unknown selector voids a whole list. */
+.profile-bar {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 6px;
+    border: 0;
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--border-soft);
+}
+
+.profile-bar::-webkit-progress-bar { background: var(--border-soft); }
+
+.profile-bar::-webkit-progress-value {
+    background: var(--cat-color, var(--accent));
+    border-radius: 999px;
+}
+
+.profile-bar::-moz-progress-bar {
+    background: var(--cat-color, var(--accent));
+    border-radius: 999px;
+}
+
+.profile-empty { color: var(--ink-muted); }
+
+/* ------------------------------------------------------------------ */
+/* Responsive                                                          */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 900px) {
+    .profile-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 600px) {
+    .profile-page { padding: 2rem 1rem 3rem; }
+    .profile-card { padding: 1rem; }
+    .profile-stats { grid-template-columns: minmax(0, 1fr); }
+
+    /* Header stays available to screen readers */
+    .profile-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .profile-table,
+    .profile-table tbody,
+    .profile-table tr:not(.profile-row),
+    .profile-table tr:not(.profile-row) td { display: block; }
+
+    .profile-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            "desc amount"
+            "date category";
+        align-items: center;
+        gap: 0.25rem 0.75rem;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid var(--border-soft);
+    }
+
+    .profile-table tbody tr:last-child { border-bottom: 0; }
+
+    .profile-table .profile-row td {
+        padding: 0;
+        border: 0;
+    }
+
+    .profile-row .profile-desc     { grid-area: desc; }
+    .profile-row .profile-amount   { grid-area: amount; }
+    .profile-row .profile-date     { grid-area: date; }
+    .profile-row .profile-category { grid-area: category; justify-self: end; }
+}

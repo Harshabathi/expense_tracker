@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Profile — Spendly{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+{% endblock %}
+
+{% block content %}
+{% macro money(value) %}₹{{ "{:,.2f}".format(value) }}{% endmacro %}
+
+<div class="profile-page">
+
+    <header class="profile-card profile-user">
+        <div class="profile-avatar" aria-hidden="true">{{ user.initials }}</div>
+        <div class="profile-identity">
+            <h1 class="profile-name">{{ user.name }}</h1>
+            <p class="profile-email">{{ user.email }}</p>
+            <p class="profile-since">Member since {{ user.member_since }}</p>
+        </div>
+    </header>
+
+    <section aria-label="Spending summary">
+        <dl class="profile-stats">
+            <div class="profile-card profile-stat">
+                <dt class="profile-stat-label">Total spent</dt>
+                <dd class="profile-stat-value">{{ money(stats.total_spent) }}</dd>
+            </div>
+            <div class="profile-card profile-stat">
+                <dt class="profile-stat-label">Transactions</dt>
+                <dd class="profile-stat-value">{{ stats.transaction_count }}</dd>
+            </div>
+            <div class="profile-card profile-stat">
+                <dt class="profile-stat-label">Top category</dt>
+                <dd class="profile-stat-value">{{ stats.top_category or "—" }}</dd>
+            </div>
+        </dl>
+    </section>
+
+    <div class="profile-grid">
+
+        <section class="profile-card" aria-labelledby="transactions-title">
+            <h2 id="transactions-title" class="profile-section-title">Recent transactions</h2>
+            <!-- Explicit roles keep table semantics when mobile CSS changes display -->
+            <table class="profile-table" role="table" aria-labelledby="transactions-title">
+                <thead role="rowgroup">
+                    <tr role="row">
+                        <th scope="col" role="columnheader">Date</th>
+                        <th scope="col" role="columnheader">Description</th>
+                        <th scope="col" role="columnheader">Category</th>
+                        <th scope="col" role="columnheader" class="profile-amount">Amount</th>
+                    </tr>
+                </thead>
+                <tbody role="rowgroup">
+                    {% for t in transactions %}
+                    <tr class="profile-row" role="row">
+                        <td class="profile-date" role="cell"><time datetime="{{ t.date }}">{{ t.date_label }}</time></td>
+                        <td class="profile-desc" role="cell">{{ t.description }}</td>
+                        <td class="profile-category" role="cell">
+                            <span class="profile-badge profile-cat--{{ t.category|lower }}">{{ t.category }}</span>
+                        </td>
+                        <td class="profile-amount" role="cell">{{ money(t.amount) }}</td>
+                    </tr>
+                    {% else %}
+                    <tr role="row">
+                        <td class="profile-empty" role="cell" colspan="4">No expenses yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <section class="profile-card" aria-labelledby="categories-title">
+            <h2 id="categories-title" class="profile-section-title">Spending by category</h2>
+            <ul class="profile-cat-list">
+                {% for c in categories %}
+                <li class="profile-cat-item profile-cat--{{ c.name|lower }}">
+                    <div class="profile-cat-head">
+                        <span class="profile-cat-name">{{ c.name }}</span>
+                        <span class="profile-cat-total">{{ money(c.total) }} · {{ c.percent }}%</span>
+                    </div>
+                    <progress class="profile-bar" max="100" value="{{ c.percent }}"
+                              aria-label="{{ c.name }}: {{ c.percent }}% of spending">{{ c.percent }}%</progress>
+                </li>
+                {% else %}
+                <li class="profile-empty">No expenses yet.</li>
+                {% endfor %}
+            </ul>
+        </section>
+
+    </div>
+</div>
+{% endblock %}
