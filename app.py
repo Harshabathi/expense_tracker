@@ -4,6 +4,7 @@ from datetime import date, datetime
 
 from flask import (
     Flask,
+    abort,
     flash,
     redirect,
     render_template,
@@ -17,14 +18,17 @@ from database.db import (
     CATEGORIES,
     create_expense,
     create_user,
+    expense_exists,
     get_category_totals,
     get_db,
+    get_expense_by_id,
     get_expense_stats,
     get_recent_expenses,
     get_user_by_email,
     get_user_by_id,
     init_db,
     seed_db,
+    update_expense,
 )
 
 app = Flask(__name__)
@@ -67,6 +71,7 @@ def _date_label(value):
 def _transaction(row):
     """Shape an expense row for the profile template."""
     return {
+        "id": row["id"],
         "date": row["date"],
         "date_label": _date_label(row["date"]),
         "description": row["description"] or "—",
@@ -146,7 +151,7 @@ def _parse_expense_date(raw):
 
 
 def _expense_form(form):
-    """Validate the add-expense form and return (expense, error).
+    """Validate the add or edit expense form and return (expense, error).
 
     Exactly one of the two is None.
     """
@@ -177,6 +182,15 @@ def _expense_form(form):
         return expense, None
 
     return None, error
+
+
+# ------------------------------------------------------------------ #
+# Error pages                                                         #
+# ------------------------------------------------------------------ #
+
+@app.errorhandler(403)
+def forbidden(error):
+    return render_template("403.html"), 403
 
 
 # ------------------------------------------------------------------ #
@@ -327,14 +341,49 @@ def add_expense():
     )
 
 
+@app.route("/expenses/<int:id>/edit", methods=["GET", "POST"])
+def edit_expense(id):
+    user_id = session.get("user_id")
+    if not user_id:
+        return redirect(url_for("login"))
+    if get_user_by_id(user_id) is None:
+        session.clear()  # otherwise /login would bounce a stale session away
+        return redirect(url_for("login"))
+
+    row = get_expense_by_id(id, user_id)
+    if row is None:
+        abort(403 if expense_exists(id) else 404)
+
+    error = None
+    if request.method == "POST":
+        form = request.form
+        expense, error = _expense_form(form)
+        if expense:
+            if not update_expense(id, user_id, **expense):
+                abort(404)
+            flash("Expense updated.", "success")
+            return redirect(url_for("profile"))
+    else:
+        form = {
+            "amount": f"{row['amount']:.2f}",
+            "category": row["category"],
+            "date": row["date"],
+            "description": row["description"] or "",
+        }
+
+    return render_template(
+        "edit_expense.html",
+        expense_id=id,
+        form=form,
+        error=error,
+        categories=CATEGORIES,
+        today=date.today().isoformat(),
+    )
+
+
 # ------------------------------------------------------------------ #
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
-
-
-@app.route("/expenses/<int:id>/edit")
-def edit_expense(id):
-    return "Edit expense — coming in Step 8"
 
 
 @app.route("/expenses/<int:id>/delete")

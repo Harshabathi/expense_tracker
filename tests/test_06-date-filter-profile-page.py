@@ -215,7 +215,7 @@ class Page:
                 cells[3].text,
             )
             for cells in self._table_body_rows()
-            if len(cells) == 4
+            if len(cells) == 5
         ]
 
     @property

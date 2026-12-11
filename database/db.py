@@ -98,6 +98,60 @@ def create_expense(user_id, amount, category, date, description):
         conn.close()
 
 
+def get_expense_by_id(expense_id, user_id):
+    """Return the user's expense row with this id, or None if there is none.
+
+    Another user's expense also gives None.
+    """
+    conn = get_db()
+    try:
+        return conn.execute(
+            "SELECT id, amount, category, date, description FROM expenses "
+            "WHERE id = ? AND user_id = ?",
+            (expense_id, user_id),
+        ).fetchone()
+    except OverflowError:  # too large for a SQLite integer, so no such row
+        return None
+    finally:
+        conn.close()
+
+
+def expense_exists(expense_id):
+    """Return whether any user has an expense with this id.
+
+    It returns no expense data; use get_expense_by_id() to read a row.
+    """
+    conn = get_db()
+    try:
+        row = conn.execute(
+            "SELECT 1 FROM expenses WHERE id = ?", (expense_id,)
+        ).fetchone()
+        return row is not None
+    except OverflowError:  # too large for a SQLite integer, so no such row
+        return False
+    finally:
+        conn.close()
+
+
+def update_expense(expense_id, user_id, amount, category, date, description):
+    """Update one of the user's expenses and return whether a row changed.
+
+    date is an ISO string; description may be None.
+    """
+    conn = get_db()
+    try:
+        with conn:
+            cursor = conn.execute(
+                "UPDATE expenses "
+                "SET amount = ?, category = ?, date = ?, description = ? "
+                "WHERE id = ? AND user_id = ?",
+                (amount, category, date, description, expense_id, user_id),
+            )
+        return cursor.rowcount > 0
+    finally:
+        conn.close()
+
+
 def get_user_by_email(email):
     """Return the user row for this email, or None if there is none."""
     conn = get_db()
@@ -146,7 +200,7 @@ def get_recent_expenses(user_id, limit=10, start_date=None, end_date=None):
     conn = get_db()
     try:
         return conn.execute(
-            "SELECT date, description, category, amount FROM expenses "
+            "SELECT id, date, description, category, amount FROM expenses "
             "WHERE user_id = ? "
             "AND (? IS NULL OR date >= ?) "
             "AND (? IS NULL OR date <= ?) "
