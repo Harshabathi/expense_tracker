@@ -73,6 +73,57 @@
 }
 
 /* ------------------------------------------------------------------ */
+/* Date filter                                                         */
+/* ------------------------------------------------------------------ */
+
+.profile-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem;
+}
+
+.profile-filter-field {
+    display: flex;
+    flex-direction: column;
+    flex: 0 1 12rem;
+    gap: 0.4rem;
+    min-width: 0;
+}
+
+.profile-filter-label {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--ink-muted);
+}
+
+.profile-filter-input { min-width: 0; }
+
+.profile-filter-actions {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.profile-filter-actions > * { text-align: center; }
+
+/* .form-input removes the outline, so restore a visible one here */
+.profile-filter-input:focus-visible,
+.profile-filter-input:focus-within,
+.profile-filter-actions > :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.profile-filter-error {
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--danger);
+    border-radius: var(--radius-sm);
+    background: var(--danger-light);
+    color: var(--danger);
+    font-size: 0.875rem;
+}
+
+/* ------------------------------------------------------------------ */
 /* Summary stats                                                       */
 /* ------------------------------------------------------------------ */
 
@@ -227,6 +278,9 @@
     .profile-page { padding: 2rem 1rem 3rem; }
     .profile-card { padding: 1rem; }
     .profile-stats { grid-template-columns: minmax(0, 1fr); }
+    .profile-filter-field,
+    .profile-filter-actions { flex: 1 1 100%; }
+    .profile-filter-actions > * { flex: 1; }
 
     /* Header stays available to screen readers */
     .profile-table thead {
