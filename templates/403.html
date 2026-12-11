@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Access denied — Spendly{% endblock %}
+
+{% block content %}
+
+<section class="auth-section">
+    <div class="auth-container">
+
+        <div class="auth-header">
+            <h1 class="auth-title">Access denied</h1>
+            <p class="auth-subtitle">You don't have access to this action.</p>
+        </div>
+
+        <div class="auth-header">
+            <a class="btn-primary" href="{{ url_for('profile') }}">Back to your profile</a>
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

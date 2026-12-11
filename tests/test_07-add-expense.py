@@ -246,7 +246,7 @@ class Page:
                 cells[3].text,
             )
             for cells in cells_by_row
-            if len(cells) == 4
+            if len(cells) == 5
         ]
 
     @property
