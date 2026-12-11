@@ -81,6 +81,60 @@ def get_user_by_email(email):
         conn.close()
 
 
+def get_user_by_id(user_id):
+    """Return name, email and created_at for this id, or None if there is none."""
+    conn = get_db()
+    try:
+        return conn.execute(
+            "SELECT name, email, created_at FROM users WHERE id = ?",
+            (user_id,),
+        ).fetchone()
+    finally:
+        conn.close()
+
+
+def get_expense_stats(user_id):
+    """Return one row with total_spent and transaction_count (0 and 0 if none)."""
+    conn = get_db()
+    try:
+        return conn.execute(
+            "SELECT COALESCE(SUM(amount), 0) AS total_spent, "
+            "COUNT(*) AS transaction_count "
+            "FROM expenses WHERE user_id = ?",
+            (user_id,),
+        ).fetchone()
+    finally:
+        conn.close()
+
+
+def get_recent_expenses(user_id, limit=10):
+    """Return the user's latest expenses, newest first."""
+    conn = get_db()
+    try:
+        return conn.execute(
+            "SELECT date, description, category, amount FROM expenses "
+            "WHERE user_id = ? ORDER BY date DESC, id DESC LIMIT ?",
+            (user_id, limit),
+        ).fetchall()
+    finally:
+        conn.close()
+
+
+def get_category_totals(user_id):
+    """Return (category, total) rows, largest first, ties ordered by name."""
+    conn = get_db()
+    try:
+        # ROUND stops float noise from overriding the name tie-break.
+        return conn.execute(
+            "SELECT category, SUM(amount) AS total FROM expenses "
+            "WHERE user_id = ? GROUP BY category "
+            "ORDER BY ROUND(SUM(amount), 2) DESC, category",
+            (user_id,),
+        ).fetchall()
+    finally:
+        conn.close()
+
+
 def seed_db():
     """Insert a demo user and sample expenses, only into an empty database."""
     conn = get_db()

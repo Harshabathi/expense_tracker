@@ -1,4 +1,5 @@
 import os
+from datetime import date, datetime
 
 from flask import (
     Flask,
@@ -13,8 +14,12 @@ from werkzeug.security import check_password_hash
 
 from database.db import (
     create_user,
+    get_category_totals,
     get_db,
+    get_expense_stats,
+    get_recent_expenses,
     get_user_by_email,
+    get_user_by_id,
     init_db,
     seed_db,
 )
@@ -26,6 +31,62 @@ app.secret_key = os.environ.get("SECRET_KEY") or "dev-only-secret-key"
 with app.app_context():
     init_db()
     seed_db()
+
+
+# ------------------------------------------------------------------ #
+# Profile formatting                                                  #
+# ------------------------------------------------------------------ #
+
+def _initials(name):
+    """Return the first letters of the first and last words, uppercased."""
+    words = name.split()
+    ends = words[:1] + words[1:][-1:]
+    return "".join(word[0] for word in ends).upper()
+
+
+def _member_since(created_at):
+    """Turn a stored timestamp into a label such as 'December 2026'."""
+    try:
+        return f"{datetime.fromisoformat(created_at):%B %Y}"
+    except (TypeError, ValueError):  # NULL or not a date
+        return "—"
+
+
+def _date_label(value):
+    """Turn '2026-12-08' into '8 Dec 2026'; other text is returned unchanged."""
+    try:
+        parsed = date.fromisoformat(value)
+    except (TypeError, ValueError):
+        return value
+    return f"{parsed.day} {parsed:%b %Y}"  # no %-d: it fails on Windows
+
+
+def _transaction(row):
+    """Shape an expense row for the profile template."""
+    return {
+        "date": row["date"],
+        "date_label": _date_label(row["date"]),
+        "description": row["description"] or "—",
+        "category": row["category"],
+        "amount": row["amount"],
+    }
+
+
+def _category_breakdown(rows):
+    """Add whole percentages that total 100 (largest remainder, on paise)."""
+    paise = [round(row["total"] * 100) for row in rows]
+    total = sum(paise)
+    percents = [0] * len(rows)
+    if total > 0:
+        percents = [p * 100 // total for p in paise]
+        # Stable sort: equal remainders keep the query's order.
+        order = sorted(range(len(rows)), key=lambda i: -(paise[i] * 100 % total))
+        for i in order[: 100 - sum(percents)]:
+            percents[i] += 1
+    return [
+        {"name": row["category"], "total": row["total"], "percent": percent}
+        for row, percent in zip(rows, percents)
+    ]
 
 
 # ------------------------------------------------------------------ #
@@ -80,7 +141,7 @@ def login():
     session.clear()
     session["user_id"] = user["id"]
     session["user_name"] = user["name"]
-    return redirect(url_for("landing"))
+    return redirect(url_for("profile"))
 
 
 @app.route("/logout")
@@ -101,54 +162,32 @@ def privacy():
 
 @app.route("/profile")
 def profile():
-    if not session.get("user_id"):
+    user_id = session.get("user_id")
+    if not user_id:
         return redirect(url_for("login"))
 
-    # Hardcoded sample data. Step 5 replaces it with database queries.
-    user = {
-        "name": "Demo User",
-        "email": "demo@spendly.com",
-        "initials": "DU",
-        "member_since": "December 2026",
-    }
-    stats = {
-        "total_spent": 5170.00,
-        "transaction_count": 8,
-        "top_category": "Shopping",
-    }
-    transactions = [
-        {"date": "2026-12-10", "date_label": "10 Dec 2026",
-         "description": "Weekly groceries", "category": "Food", "amount": 850.00},
-        {"date": "2026-12-08", "date_label": "8 Dec 2026",
-         "description": "Birthday card and wrapping", "category": "Other", "amount": 200.00},
-        {"date": "2026-12-07", "date_label": "7 Dec 2026",
-         "description": "New shoes", "category": "Shopping", "amount": 1500.00},
-        {"date": "2026-12-06", "date_label": "6 Dec 2026",
-         "description": "Movie tickets", "category": "Entertainment", "amount": 600.00},
-        {"date": "2026-12-04", "date_label": "4 Dec 2026",
-         "description": "Pharmacy", "category": "Health", "amount": 450.00},
-        {"date": "2026-12-03", "date_label": "3 Dec 2026",
-         "description": "Electricity bill", "category": "Bills", "amount": 1200.00},
-        {"date": "2026-12-02", "date_label": "2 Dec 2026",
-         "description": "Metro card recharge", "category": "Transport", "amount": 120.00},
-        {"date": "2026-12-01", "date_label": "1 Dec 2026",
-         "description": "Lunch with friends", "category": "Food", "amount": 250.00},
-    ]
-    categories = [
-        {"name": "Shopping", "total": 1500.00, "percent": 29},
-        {"name": "Bills", "total": 1200.00, "percent": 23},
-        {"name": "Food", "total": 1100.00, "percent": 21},
-        {"name": "Entertainment", "total": 600.00, "percent": 12},
-        {"name": "Health", "total": 450.00, "percent": 9},
-        {"name": "Other", "total": 200.00, "percent": 4},
-        {"name": "Transport", "total": 120.00, "percent": 2},
-    ]
+    user = get_user_by_id(user_id)
+    if user is None:
+        session.clear()  # otherwise /login would bounce a stale session away
+        return redirect(url_for("login"))
+
+    totals = get_expense_stats(user_id)
+    categories = _category_breakdown(get_category_totals(user_id))
 
     return render_template(
         "profile.html",
-        user=user,
-        stats=stats,
-        transactions=transactions,
+        user={
+            "name": user["name"],
+            "email": user["email"],
+            "initials": _initials(user["name"]),
+            "member_since": _member_since(user["created_at"]),
+        },
+        stats={
+            "total_spent": totals["total_spent"],
+            "transaction_count": totals["transaction_count"],
+            "top_category": categories[0]["name"] if categories else None,
+        },
+        transactions=[_transaction(row) for row in get_recent_expenses(user_id)],
         categories=categories,
     )
 
