@@ -93,43 +93,54 @@ def get_user_by_id(user_id):
         conn.close()
 
 
-def get_expense_stats(user_id):
-    """Return one row with total_spent and transaction_count (0 and 0 if none)."""
+def get_expense_stats(user_id, start_date=None, end_date=None):
+    """Return one row with total_spent and transaction_count (0 and 0 if none).
+
+    Dates are inclusive ISO strings; None leaves that side open.
+    """
     conn = get_db()
     try:
         return conn.execute(
             "SELECT COALESCE(SUM(amount), 0) AS total_spent, "
             "COUNT(*) AS transaction_count "
-            "FROM expenses WHERE user_id = ?",
-            (user_id,),
+            "FROM expenses WHERE user_id = ? "
+            "AND (? IS NULL OR date >= ?) "
+            "AND (? IS NULL OR date <= ?)",
+            (user_id, start_date, start_date, end_date, end_date),
         ).fetchone()
     finally:
         conn.close()
 
 
-def get_recent_expenses(user_id, limit=10):
-    """Return the user's latest expenses, newest first."""
+def get_recent_expenses(user_id, limit=10, start_date=None, end_date=None):
+    """Return the user's latest expenses in the date range, newest first."""
     conn = get_db()
     try:
         return conn.execute(
             "SELECT date, description, category, amount FROM expenses "
-            "WHERE user_id = ? ORDER BY date DESC, id DESC LIMIT ?",
-            (user_id, limit),
+            "WHERE user_id = ? "
+            "AND (? IS NULL OR date >= ?) "
+            "AND (? IS NULL OR date <= ?) "
+            "ORDER BY date DESC, id DESC LIMIT ?",
+            (user_id, start_date, start_date, end_date, end_date, limit),
         ).fetchall()
     finally:
         conn.close()
 
 
-def get_category_totals(user_id):
+def get_category_totals(user_id, start_date=None, end_date=None):
     """Return (category, total) rows, largest first, ties ordered by name."""
     conn = get_db()
     try:
         # ROUND stops float noise from overriding the name tie-break.
         return conn.execute(
             "SELECT category, SUM(amount) AS total FROM expenses "
-            "WHERE user_id = ? GROUP BY category "
+            "WHERE user_id = ? "
+            "AND (? IS NULL OR date >= ?) "
+            "AND (? IS NULL OR date <= ?) "
+            "GROUP BY category "
             "ORDER BY ROUND(SUM(amount), 2) DESC, category",
-            (user_id,),
+            (user_id, start_date, start_date, end_date, end_date),
         ).fetchall()
     finally:
         conn.close()

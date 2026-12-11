@@ -89,6 +89,31 @@ def _category_breakdown(rows):
     ]
 
 
+def _date_filter(args):
+    """Read 'from' and 'to' and return (start_date, end_date, error).
+
+    The dates are ISO strings or None; error is a message or None.
+    """
+    dates = {"from": None, "to": None}
+    invalid = []
+    for key, label in (("from", "From"), ("to", "To")):
+        raw = args.get(key, "").strip()
+        if raw:
+            try:
+                dates[key] = date.fromisoformat(raw).isoformat()
+            except ValueError:
+                invalid.append(label)
+
+    start_date, end_date = dates["from"], dates["to"]
+    if start_date and end_date and start_date > end_date:
+        return None, None, "From is later than To, so both dates were ignored."
+
+    error = None
+    if invalid:
+        error = f"Ignored an invalid date in: {' and '.join(invalid)}."
+    return start_date, end_date, error
+
+
 # ------------------------------------------------------------------ #
 # Routes                                                              #
 # ------------------------------------------------------------------ #
@@ -171,8 +196,11 @@ def profile():
         session.clear()  # otherwise /login would bounce a stale session away
         return redirect(url_for("login"))
 
-    totals = get_expense_stats(user_id)
-    categories = _category_breakdown(get_category_totals(user_id))
+    start_date, end_date, filter_error = _date_filter(request.args)
+    period = {"start_date": start_date, "end_date": end_date}
+    totals = get_expense_stats(user_id, **period)
+    categories = _category_breakdown(get_category_totals(user_id, **period))
+    recent = get_recent_expenses(user_id, **period)
 
     return render_template(
         "profile.html",
@@ -187,8 +215,14 @@ def profile():
             "transaction_count": totals["transaction_count"],
             "top_category": categories[0]["name"] if categories else None,
         },
-        transactions=[_transaction(row) for row in get_recent_expenses(user_id)],
+        transactions=[_transaction(row) for row in recent],
         categories=categories,
+        filters={
+            "start": start_date or "",
+            "end": end_date or "",
+            "active": bool(start_date or end_date),
+        },
+        filter_error=filter_error,
     )
 
 
