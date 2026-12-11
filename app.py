@@ -1,3 +1,4 @@
+import math
 import os
 from datetime import date, datetime
 
@@ -13,6 +14,8 @@ from flask import (
 from werkzeug.security import check_password_hash
 
 from database.db import (
+    CATEGORIES,
+    create_expense,
     create_user,
     get_category_totals,
     get_db,
@@ -112,6 +115,68 @@ def _date_filter(args):
     if invalid:
         error = f"Ignored an invalid date in: {' and '.join(invalid)}."
     return start_date, end_date, error
+
+
+def _parse_amount(raw):
+    """Return the amount as a float, or None if it is not acceptable."""
+    raw = raw.strip()
+    if "_" in raw:  # float() would read '1_000' as 1000
+        return None
+    try:
+        amount = float(raw)
+    except ValueError:
+        return None
+    # isfinite: float() also accepts 'nan' and 'inf'
+    if not math.isfinite(amount) or not 0 < amount <= 10_000_000:
+        return None
+    return amount if round(amount, 2) == amount else None
+
+
+def _parse_expense_date(raw):
+    """Return a YYYY-MM-DD string that is not in the future, or None."""
+    raw = raw.strip()
+    try:
+        parsed = date.fromisoformat(raw)
+    except ValueError:
+        return None
+    # fromisoformat() also reads '20261201', which is not the format we want
+    if parsed.isoformat() != raw or parsed > date.today():
+        return None
+    return raw
+
+
+def _expense_form(form):
+    """Validate the add-expense form and return (expense, error).
+
+    Exactly one of the two is None.
+    """
+    amount = _parse_amount(form.get("amount", ""))
+    category = form.get("category", "")
+    expense_date = _parse_expense_date(form.get("date", ""))
+    # A browser sends a line break as two characters; count it as one.
+    description = form.get("description", "").replace("\r\n", "\n").strip()
+
+    if amount is None:
+        error = (
+            "Enter an amount above 0 and up to 10,000,000, "
+            "with no more than 2 decimal places."
+        )
+    elif category not in CATEGORIES:
+        error = "Choose a category."
+    elif expense_date is None:
+        error = "Enter a valid date, today or earlier."
+    elif len(description) > 200:
+        error = "Description must be 200 characters or fewer."
+    else:
+        expense = {
+            "amount": amount,
+            "category": category,
+            "date": expense_date,
+            "description": description or None,
+        }
+        return expense, None
+
+    return None, error
 
 
 # ------------------------------------------------------------------ #
@@ -233,13 +298,38 @@ def analytics():
     return render_template("analytics.html")
 
 
+@app.route("/expenses/add", methods=["GET", "POST"])
+def add_expense():
+    user_id = session.get("user_id")
+    if not user_id:
+        return redirect(url_for("login"))
+    if get_user_by_id(user_id) is None:
+        session.clear()  # otherwise /login would bounce a stale session away
+        return redirect(url_for("login"))
+
+    today = date.today().isoformat()
+    form, error = {"date": today}, None
+
+    if request.method == "POST":
+        form = request.form
+        expense, error = _expense_form(form)
+        if expense:
+            create_expense(user_id, **expense)
+            flash("Expense added.", "success")
+            return redirect(url_for("profile"))
+
+    return render_template(
+        "add_expense.html",
+        form=form,
+        error=error,
+        categories=CATEGORIES,
+        today=today,
+    )
+
+
 # ------------------------------------------------------------------ #
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
-
-@app.route("/expenses/add")
-def add_expense():
-    return "Add expense — coming in Step 7"
 
 
 @app.route("/expenses/<int:id>/edit")
