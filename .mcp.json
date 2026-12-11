@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "sqlite": {
+      "command": "cmd",
+      "args": [
+        "/c",
+        "npx",
+        "-y",
+        "@executeautomation/database-server",
+        "C:\\Users\\harsh\\OneDrive - Indian Institute of Technology Patna\\Desktop\\AI Enginnering\\Fundamentals\\Python\\expense-tracker\\expense_tracker.db"
+      ]
+    }
+  }
+}

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics — Spendly{% endblock %}
+
+{% block head %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/analytics.css') }}">
+{% endblock %}
+
+{% macro icon(name, size) -%}
+<img src="{{ url_for('static', filename='images/analytics/' ~ name ~ '.svg') }}" width="{{ size }}" height="{{ size }}" alt="">
+{%- endmacro %}
+
+{% block navbar %}
+<header class="analytics-header">
+    <div class="analytics-wrap analytics-bar">
+        <a href="{{ url_for('profile') }}" class="analytics-brand">
+            <span class="analytics-mark">{{ icon('spendly-bars', 18) }}</span>
+            <span class="analytics-brand-name">Spendly</span>
+        </a>
+        <div class="analytics-location">
+            {{ icon('chart-icon', 16) }}
+            <span>Analytics</span>
+        </div>
+    </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<div class="analytics">
+    <section class="analytics-wrap analytics-hero">
+        <div class="analytics-copy">
+            <p class="analytics-badge">{{ icon('status-dot', 7) }} COMING SOON</p>
+            <h1 class="analytics-title">Advanced <span>analytics</span></h1>
+            <p class="analytics-message">We’re working on powerful, insightful visualizations to help you understand your spending patterns.</p>
+        </div>
+
+        <div class="analytics-preview">
+            <div class="preview-caption">
+                <p class="preview-eyebrow">{{ icon('trend-preview', 19) }} ANALYTICS PREVIEW</p>
+                <span class="preview-sample">Sample data</span>
+            </div>
+
+            <div class="preview-card">
+                <div class="preview-heading">
+                    <div>
+                        <p class="preview-metric">Monthly spending</p>
+                        <p class="preview-amount">₹1,284.50</p>
+                    </div>
+                    <span class="preview-period">Jan – Jun</span>
+                </div>
+
+                <div class="chart" id="analytics-chart" role="img" aria-label="Sample monthly spending, January to June">
+                    <span class="chart-axis chart-axis--top">₹1,600</span>
+                    <span class="chart-axis chart-axis--mid">₹800</span>
+                    <span class="chart-axis chart-axis--zero">₹0</span>
+                    <span class="chart-line chart-line--top"></span>
+                    <span class="chart-line chart-line--mid"></span>
+                    <span class="chart-line chart-line--zero"></span>
+                    <div class="chart-bars"></div>
+                </div>
+            </div>
+
+            <p class="preview-note">{{ icon('preview-indicator', 6) }} Illustrative data · Not your actual spending</p>
+        </div>
+    </section>
+
+    <section class="analytics-wrap analytics-expect">
+        <h2 class="expect-label">WHAT TO EXPECT</h2>
+        <ul class="expect-list">
+            {% for icon_name, title, description in [
+                ('spending-trends', 'Spending trends', 'See how your spending changes over time.'),
+                ('category-breakdowns', 'Category breakdowns', 'Find out where your money goes.'),
+                ('month-comparisons', 'Month-to-month comparisons', 'Compare spending across months.'),
+            ] %}
+            <li class="expect-card">
+                <span class="expect-icon">{{ icon(icon_name, 18) }}</span>
+                <div>
+                    <h3 class="expect-title">{{ title }}</h3>
+                    <p class="expect-text">{{ description }}</p>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+</div>
+{% endblock %}
+
+{% block footer %}
+<footer class="analytics-footer">
+    <div class="analytics-wrap analytics-bar">
+        <p>Spendly · Personal finance</p>
+        <p class="analytics-status">{{ icon('development-dot', 6) }} In development</p>
+    </div>
+</footer>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
+{% endblock %}

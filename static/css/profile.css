@@ -36,8 +36,19 @@
 
 .profile-user {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 1.5rem;
+}
+
+.profile-analytics-link {
+    margin-left: auto;
+    text-align: center;
+}
+
+.profile-analytics-link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
 }
 
 .profile-avatar {
@@ -281,6 +292,7 @@
     .profile-filter-field,
     .profile-filter-actions { flex: 1 1 100%; }
     .profile-filter-actions > * { flex: 1; }
+    .profile-analytics-link { flex: 1 1 100%; }
 
     /* Header stays available to screen readers */
     .profile-table thead {
