@@ -340,8 +340,11 @@ class Page:
         """The Edit link in the last cell of each transaction row."""
         links = []
         for cells in self.cell_rows:
-            found = cells[4].find_all("a")
-            assert len(found) == 1, "Expected one link in the actions column"
+            found = [
+                a for a in cells[4].find_all("a")
+                if urlsplit(a.attrs.get("href", "")).path.endswith("/edit")
+            ]
+            assert len(found) == 1, "Expected one edit link in the actions column"
             links.append(found[0])
         return links
 
