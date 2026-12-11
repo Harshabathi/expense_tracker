@@ -94,8 +94,11 @@
                         </td>
                         <td class="profile-amount" role="cell">{{ money(t.amount) }}</td>
                         <td class="profile-edit" role="cell">
+                            {% set row_label %}{{ t.category }} expense of {{ money(t.amount) }} on {{ t.date_label }}{% if t.description != '—' %}: {{ t.description }}{% endif %}{% endset %}
                             <a class="profile-edit-link" href="{{ url_for('edit_expense', id=t.id) }}"
-                               aria-label="Edit {{ t.category }} expense of {{ money(t.amount) }} on {{ t.date_label }}{% if t.description != '—' %}: {{ t.description }}{% endif %}">Edit</a>
+                               aria-label="Edit {{ row_label }}">Edit</a>
+                            <a class="profile-delete-link" href="{{ url_for('delete_expense', id=t.id) }}"
+                               aria-label="Delete {{ row_label }}">Delete</a>
                         </td>
                     </tr>
                     {% else %}

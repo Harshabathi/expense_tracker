@@ -225,9 +225,13 @@
     font-variant-numeric: tabular-nums;
 }
 
-.profile-table .profile-edit { text-align: right; }
+.profile-table .profile-edit {
+    text-align: right;
+    white-space: nowrap;
+}
 
-.profile-edit-link {
+.profile-edit-link,
+.profile-delete-link {
     display: inline-block;
     padding: 0.2rem 0.4rem;
     border-radius: var(--radius-sm);
@@ -235,9 +239,13 @@
     font-weight: 500;
 }
 
-.profile-edit-link:hover { text-decoration: underline; }
+.profile-delete-link { color: var(--danger); }
 
-.profile-edit-link:focus-visible {
+.profile-edit-link:hover,
+.profile-delete-link:hover { text-decoration: underline; }
+
+.profile-edit-link:focus-visible,
+.profile-delete-link:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
 }

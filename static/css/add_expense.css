@@ -14,6 +14,36 @@
     text-align: center;
 }
 
+/* ------------------------------------------------------------------ */
+/* Delete confirmation                                                 */
+/* ------------------------------------------------------------------ */
+
+.expense-details > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--border-soft);
+}
+
+.expense-details dt { color: var(--ink-muted); }
+
+/* Long words wrap instead of widening the page */
+.expense-details dd {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-align: right;
+}
+
+.expense-warning {
+    margin: 1rem 0;
+    color: var(--danger);
+    font-size: 0.875rem;
+}
+
+.expense-card .expense-delete { background: var(--danger); }
+.expense-card .expense-delete:hover { filter: brightness(0.9); }
+
 /* .form-input removes the outline, so restore a visible one here */
 .expense-input:focus-visible,
 .expense-input:focus-within,
